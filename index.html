@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hifz Guard">
+<title>Hifz Guard</title>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07090c;--surface:#0f1318;--surface2:#161c24;--surface3:#1d2535;
+  --gold:#c8a84b;--gold-l:#e8cb72;--gold-d:rgba(200,168,75,.13);--gold-b:rgba(200,168,75,.22);
+  --green:#2ecc71;--green-d:rgba(46,204,113,.12);--green-b:rgba(46,204,113,.28);
+  --red:#e74c3c;--red-d:rgba(231,76,60,.12);
+  --blue:#3b82f6;
+  --text:#eae6dd;--text-m:rgba(234,230,221,.6);--text-d:rgba(234,230,221,.32);
+  --r:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;overflow:hidden;position:fixed}
+
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-layer::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 100% 45% at 50% -5%,rgba(200,168,75,.08) 0%,transparent 65%),
+             radial-gradient(ellipse 55% 35% at 100% 100%,rgba(46,204,113,.04) 0%,transparent 55%)}
+.bg-layer::after{content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg width='72' height='72' viewBox='0 0 72 72' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c8a84b' fill-opacity='0.022'%3E%3Cpath d='M36 0l36 36-36 36L0 36z'/%3E%3C/g%3E%3C/svg%3E")}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;overflow-y:auto;overflow-x:hidden;transition:opacity .35s ease,transform .35s ease;padding-bottom:40px}
+.screen.hidden{opacity:0;pointer-events:none;transform:translateY(14px)}
+
+/* TOP BAR */
+.top-bar{width:100%;max-width:480px;padding:52px 18px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.back-btn{background:var(--surface2);border:1px solid var(--gold-b);border-radius:10px;padding:8px 14px;color:var(--text-m);font-size:13px;font-family:'Outfit',sans-serif;cursor:pointer;white-space:nowrap}
+.back-btn:active{opacity:.6}
+.page-title{font-size:19px;font-weight:700}
+.page-sub{font-size:11px;color:var(--text-d);margin-top:2px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--gold-b);border-radius:var(--r);padding:20px}
+.card2{background:var(--surface2);border:1px solid rgba(200,168,75,.1);border-radius:12px;padding:14px 16px}
+
+/* BUTTONS */
+.btn{width:100%;max-width:440px;padding:15px;border:none;border-radius:14px;font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:transform .12s,opacity .12s;letter-spacing:.2px}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn-gold{background:linear-gradient(135deg,#c8a84b,#9e7530);color:#07090c;box-shadow:0 6px 26px rgba(200,168,75,.2)}
+.btn-outline{background:transparent;border:1px solid var(--gold-b);color:var(--text-m);margin-top:10px}
+.btn-green{background:linear-gradient(135deg,#27ae60,#1a7a43);color:#fff;box-shadow:0 6px 24px rgba(39,174,96,.18)}
+.btn-ghost{background:var(--surface2);border:1px solid var(--gold-b);color:var(--text-m);margin-top:8px}
+
+/* ══════════════════════════════════════
+   HOME
+══════════════════════════════════════ */
+#home{justify-content:flex-start}
+.home-hero{width:100%;max-width:480px;padding:54px 20px 0;text-align:center;flex-shrink:0}
+.crescent{font-size:50px;filter:drop-shadow(0 0 22px rgba(200,168,75,.45));animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.bismillah{font-family:'Scheherazade New',serif;font-size:28px;color:var(--gold);margin:8px 0 4px;text-shadow:0 0 26px rgba(200,168,75,.28)}
+.app-name{font-size:12px;font-weight:500;letter-spacing:4px;text-transform:uppercase;color:var(--text-d);margin-bottom:24px}
+
+/* REWARD BAR */
+.reward-bar-wrap{width:100%;max-width:440px;padding:0 18px;margin-bottom:18px}
+.reward-bar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.reward-bar-title{font-size:13px;font-weight:600;color:var(--text-m)}
+.reward-bar-pct{font-size:22px;font-weight:700;color:var(--gold-l)}
+.reward-bar-track{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden;border:1px solid var(--gold-b)}
+.reward-bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--red),var(--gold),var(--green));transition:width .8s cubic-bezier(.4,0,.2,1);width:0%}
+.reward-bar-sub{font-size:11px;color:var(--text-d);margin-top:6px;text-align:right}
+
+.home-body{width:100%;max-width:480px;padding:0 16px;display:flex;flex-direction:column;gap:11px}
+
+/* TODAY CARD */
+.today-card{background:var(--surface);border:1px solid var(--gold-b);border-radius:var(--r);padding:18px 20px;width:100%}
+.today-label{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.today-title{font-size:18px;font-weight:700;margin-bottom:3px}
+.today-desc{font-size:12px;color:var(--text-m);margin-bottom:14px}
+.today-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.s-chip{background:var(--surface2);border:1px solid var(--gold-b);border-radius:20px;padding:5px 11px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:5px}
+.s-chip.done{background:var(--green-d);border-color:var(--green-b);color:var(--green)}
+.s-chip .chip-pages{font-size:10px;color:var(--text-d)}
+
+/* PROGRESS RING */
+.day-progress{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.prog-ring-wrap{position:relative;width:56px;height:56px;flex-shrink:0}
+.prog-ring{transform:rotate(-90deg)}
+.prog-ring-bg{fill:none;stroke:var(--surface2);stroke-width:5}
+.prog-ring-fill{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.prog-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--gold)}
+.prog-text{flex:1}
+.prog-text-main{font-size:15px;font-weight:600}
+.prog-text-sub{font-size:11px;color:var(--text-d);margin-top:2px}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:480px;padding:0 16px}
+.stat-box{background:var(--surface2);border:1px solid rgba(200,168,75,.1);border-radius:12px;padding:13px 8px;text-align:center}
+.stat-v{font-size:19px;font-weight:700;color:var(--gold)}
+.stat-l{font-size:10px;color:var(--text-d);margin-top:2px;letter-spacing:.5px}
+
+.locked-row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;padding:0 16px;width:100%;max-width:480px}
+.app-pill{background:var(--surface2);border:1px solid rgba(231,76,60,.22);border-radius:20px;padding:5px 12px;font-size:12px;color:rgba(231,76,60,.75)}
+
+/* ══════════════════════════════════════
+   SETUP
+══════════════════════════════════════ */
+#setup{justify-content:flex-start}
+.setup-body{width:100%;max-width:480px;padding:0 16px;display:flex;flex-direction:column;gap:13px}
+.section-label{font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-top:4px}
+
+/* MAX TIME INPUT */
+.time-input-wrap{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--gold-b);border-radius:12px;padding:14px 18px}
+.time-input-wrap input{background:none;border:none;color:var(--gold-l);font-family:'Outfit',sans-serif;font-size:26px;font-weight:700;width:80px;outline:none}
+.time-input-wrap span{font-size:14px;color:var(--text-m)}
+
+/* CYCLE DAYS */
+.days-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.day-btn{background:var(--surface2);border:1px solid var(--gold-b);border-radius:10px;padding:12px 6px;text-align:center;cursor:pointer;transition:.2s}
+.day-btn.sel{background:var(--gold-d);border-color:var(--gold);color:var(--gold)}
+.day-btn-v{font-size:18px;font-weight:700}
+.day-btn-l{font-size:10px;color:var(--text-d);margin-top:2px}
+
+/* SURAH LIST */
+.surah-list{display:flex;flex-direction:column;gap:6px}
+.surah-row{display:flex;align-items:center;gap:13px;background:var(--surface);border:1px solid var(--gold-b);border-radius:12px;padding:11px 15px;cursor:pointer;transition:.18s}
+.surah-row:active{transform:scale(.98)}
+.surah-row.sel{background:var(--gold-d);border-color:var(--gold)}
+.sr-num{width:30px;height:30px;border-radius:50%;background:var(--surface2);border:1px solid var(--gold-b);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gold);flex-shrink:0}
+.sr-info{flex:1;min-width:0}
+.sr-ar{font-family:'Scheherazade New',serif;font-size:17px;color:var(--gold-l);white-space:nowrap}
+.sr-fr{font-size:11px;color:var(--text-d);margin-top:1px}
+.sr-pages{font-size:11px;color:var(--text-m);background:var(--surface2);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.sr-check{font-size:17px;flex-shrink:0}
+
+/* ══════════════════════════════════════
+   RECITE
+══════════════════════════════════════ */
+#recite{justify-content:flex-start}
+.recite-body{width:100%;max-width:480px;padding:0 16px;display:flex;flex-direction:column;gap:13px}
+
+.surah-title-block{text-align:center;padding:2px 0 6px}
+.sta-ar{font-family:'Scheherazade New',serif;font-size:34px;color:var(--gold);text-shadow:0 0 18px rgba(200,168,75,.3)}
+.sta-fr{font-size:13px;color:var(--text-m);margin-top:2px}
+.sta-info{font-size:11px;color:var(--text-d);margin-top:3px}
+
+.verse-display{background:var(--surface);border:1px solid var(--gold-b);border-radius:var(--r);padding:18px 20px;max-height:36vh;overflow-y:auto;direction:rtl}
+.verse-line{font-family:'Scheherazade New',serif;font-size:21px;line-height:2;color:var(--text-d);padding:2px 0;transition:color .3s,background .3s;border-radius:6px;padding-right:4px}
+.verse-line.lit{color:var(--gold-l);background:rgba(200,168,75,.06)}
+
+.score-zone{display:flex;align-items:center;gap:10px}
+.score-track{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;border:1px solid rgba(200,168,75,.1)}
+.score-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--red) 0%,var(--gold) 55%,var(--green) 100%);transition:width .55s ease;width:0%}
+.score-num{font-size:15px;font-weight:700;color:var(--gold);min-width:42px;text-align:right}
+
+.transcript{background:var(--surface);border:1px solid var(--gold-b);border-radius:12px;padding:13px 16px;font-size:14px;color:var(--text-d);text-align:center;direction:rtl;min-height:50px;display:flex;align-items:center;justify-content:center;transition:border-color .3s,color .3s;line-height:1.6}
+.transcript.ok{border-color:var(--green);color:var(--green)}
+.transcript.fail{border-color:var(--red);color:var(--red)}
+
+.mic-zone{display:flex;flex-direction:column;align-items:center;gap:10px}
+.mic-wrap{position:relative;width:84px;height:84px}
+.mic-btn{width:84px;height:84px;border-radius:50%;background:var(--surface2);border:2px solid var(--gold-b);display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;position:relative;z-index:1;transition:.2s}
+.mic-btn.on{background:var(--red-d);border-color:var(--red)}
+.mic-ring{position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--red);opacity:0;pointer-events:none}
+.mic-btn.on ~ .mic-ring{animation:ring 1.5s ease-out infinite}
+@keyframes ring{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+.mic-lbl{font-size:12px;color:var(--text-d);text-align:center;min-height:16px}
+
+/* ══════════════════════════════════════
+   PLANNING
+══════════════════════════════════════ */
+#planning{justify-content:flex-start}
+.plan-body{width:100%;max-width:480px;padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.day-card{background:var(--surface);border:1px solid var(--gold-b);border-radius:var(--r);overflow:hidden}
+.day-card-head{padding:13px 17px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--gold-b)}
+.day-badge{width:32px;height:32px;border-radius:50%;background:var(--gold-d);border:1px solid var(--gold-b);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--gold);flex-shrink:0}
+.day-head-info{flex:1}
+.day-head-title{font-size:14px;font-weight:600}
+.day-head-sub{font-size:11px;color:var(--text-d);margin-top:1px}
+.status-pill{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;white-space:nowrap}
+.pill-today{background:var(--gold-d);color:var(--gold);border:1px solid var(--gold-b)}
+.pill-done{background:var(--green-d);color:var(--green);border:1px solid var(--green-b)}
+.pill-soon{background:var(--surface2);color:var(--text-d);border:1px solid rgba(200,168,75,.1)}
+.day-surahs{padding:11px 17px;display:flex;flex-direction:column;gap:7px}
+.plan-row{display:flex;align-items:center;gap:10px}
+.plan-ar{font-family:'Scheherazade New',serif;font-size:16px;color:var(--gold-l);flex:1}
+.plan-fr{font-size:11px;color:var(--text-d)}
+.plan-pages{font-size:11px;color:var(--text-m);background:var(--surface2);border-radius:5px;padding:2px 7px}
+.plan-chk{font-size:15px}
+
+/* ══════════════════════════════════════
+   SUCCESS
+══════════════════════════════════════ */
+#success{justify-content:center}
+.success-inner{width:100%;max-width:380px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:15px;text-align:center}
+.s-emoji{font-size:60px;animation:pop .5s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 0 26px rgba(46,204,113,.45))}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.s-title{font-size:25px;font-weight:700;color:var(--green)}
+.s-sub{font-size:13px;color:var(--text-m)}
+.reward-display{background:var(--green-d);border:1px solid var(--green-b);border-radius:var(--r);padding:20px 28px;width:100%}
+.reward-pct{font-size:52px;font-weight:700;color:var(--gold-l)}
+.reward-lbl{font-size:12px;color:var(--text-m);margin-top:3px}
+.reward-detail{font-size:13px;color:var(--green);margin-top:6px;font-weight:600}
+.s-stats{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.s-stat{background:var(--surface);border:1px solid var(--gold-b);border-radius:12px;padding:14px;text-align:center}
+.s-stat-v{font-size:20px;font-weight:700;color:var(--gold)}
+.s-stat-l{font-size:10px;color:var(--text-d);margin-top:2px}
+.day-done-banner{background:var(--gold-d);border:1px solid var(--gold-b);border-radius:12px;padding:14px 18px;font-size:13px;color:var(--gold);width:100%;display:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:34px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--surface3);border:1px solid var(--gold-b);border-radius:12px;padding:10px 18px;font-size:13px;color:var(--text);z-index:999;opacity:0;transition:opacity .28s,transform .28s;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gold-b);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+
+<!-- ══════════ HOME ══════════ -->
+<div class="screen" id="home">
+  <div class="home-hero">
+    <div class="crescent">☽</div>
+    <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+    <div class="app-name">Hifz Guard</div>
+  </div>
+
+  <!-- Reward progress bar -->
+  <div class="reward-bar-wrap">
+    <div class="reward-bar-top">
+      <span class="reward-bar-title">Révisions du jour</span>
+      <span class="reward-bar-pct" id="h-pct">0%</span>
+    </div>
+    <div class="reward-bar-track"><div class="reward-bar-fill" id="h-bar"></div></div>
+    <div class="reward-bar-sub" id="h-bar-sub">— pages révisées sur —</div>
+  </div>
+
+  <div class="home-body">
+    <div class="today-card">
+      <div class="today-label">Aujourd'hui</div>
+      <div class="today-title" id="h-today-title">—</div>
+      <div class="today-desc" id="h-today-desc">Configure ton programme pour commencer</div>
+
+      <div class="day-progress" id="h-prog-wrap" style="display:none">
+        <div class="prog-ring-wrap">
+          <svg class="prog-ring" width="56" height="56" viewBox="0 0 56 56">
+            <circle class="prog-ring-bg" cx="28" cy="28" r="23"/>
+            <circle class="prog-ring-fill" id="h-ring" cx="28" cy="28" r="23" stroke-dasharray="144.5" stroke-dashoffset="144.5"/>
+          </svg>
+          <div class="prog-center" id="h-ring-lbl">0%</div>
+        </div>
+        <div class="prog-text">
+          <div class="prog-text-main" id="h-prog-main">—</div>
+          <div class="prog-text-sub" id="h-prog-sub">—</div>
+        </div>
+      </div>
+
+      <div class="today-chips" id="h-chips"></div>
+      <button class="btn btn-gold" id="h-start-btn" onclick="startTodaySession()" style="display:none">🎙️ Commencer la révision du jour</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-v" id="s-streak">0</div><div class="stat-l">JOURS</div></div>
+      <div class="stat-box"><div class="stat-v" id="s-sessions">0</div><div class="stat-l">SESSIONS</div></div>
+      <div class="stat-box"><div class="stat-v" id="s-acc">—</div><div class="stat-l">PRÉCISION</div></div>
+    </div>
+
+    <button class="btn btn-gold" id="h-setup-btn" onclick="showScreen('setup')">⚙️ Configurer mon programme</button>
+    <button class="btn btn-outline" id="h-plan-btn" onclick="showScreen('planning')" style="display:none">📅 Voir le planning complet</button>
+
+    <div class="locked-row">
+      <div class="app-pill">🔴 TikTok</div>
+      <div class="app-pill">🔴 Instagram</div>
+      <div class="app-pill">🔴 YouTube Shorts</div>
+      <div class="app-pill">🔴 Twitter/X</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SETUP ══════════ -->
+<div class="screen hidden" id="setup">
+  <div class="top-bar">
+    <button class="back-btn" onclick="showScreen('home')">← Retour</button>
+    <div><div class="page-title">Mon Programme</div><div class="page-sub">Sourates mémorisées + cycle</div></div>
+  </div>
+  <div class="setup-body">
+
+    <div class="section-label">Temps débloqué si journée complète</div>
+    <div class="time-input-wrap">
+      <input type="number" id="max-time-input" value="60" min="10" max="300">
+      <span>minutes débloquées pour une journée 100% complète</span>
+    </div>
+
+    <div class="section-label">Durée du cycle</div>
+    <div class="days-grid" id="days-grid">
+      <div class="day-btn" onclick="selDays(2,this)"><div class="day-btn-v">2</div><div class="day-btn-l">jours</div></div>
+      <div class="day-btn sel" onclick="selDays(3,this)"><div class="day-btn-v">3</div><div class="day-btn-l">jours</div></div>
+      <div class="day-btn" onclick="selDays(5,this)"><div class="day-btn-v">5</div><div class="day-btn-l">jours</div></div>
+      <div class="day-btn" onclick="selDays(7,this)"><div class="day-btn-v">7</div><div class="day-btn-l">jours</div></div>
+    </div>
+
+    <div class="section-label">Sourates mémorisées</div>
+    <div style="font-size:12px;color:var(--text-d);margin-top:-6px">Coche toutes tes sourates — répartition automatique par pages Mushaf</div>
+    <div class="surah-list" id="surah-list"></div>
+
+    <button class="btn btn-gold" onclick="saveSetup()" style="margin-top:6px">✅ Générer le planning</button>
+  </div>
+</div>
+
+<!-- ══════════ RECITE ══════════ -->
+<div class="screen hidden" id="recite">
+  <div class="top-bar">
+    <button class="back-btn" onclick="cancelRecite()">← Annuler</button>
+    <div>
+      <div class="page-title" id="r-progress">Récitation</div>
+      <div class="page-sub" id="r-sub"></div>
+    </div>
+  </div>
+  <div class="recite-body">
+    <div class="surah-title-block">
+      <div class="sta-ar" id="r-ar"></div>
+      <div class="sta-fr" id="r-fr"></div>
+      <div class="sta-info" id="r-info"></div>
+    </div>
+
+    <div class="verse-display" id="verse-display"></div>
+
+    <div class="score-zone">
+      <div class="score-track"><div class="score-fill" id="score-fill"></div></div>
+      <div class="score-num" id="score-num">–</div>
+    </div>
+
+    <div class="transcript" id="transcript">Appuie sur 🎙️ et récite la sourate entière d'une traite…</div>
+
+    <div class="mic-zone">
+      <div class="mic-wrap">
+        <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎙️</button>
+        <div class="mic-ring"></div>
+      </div>
+      <div class="mic-lbl" id="mic-lbl">Appuyer pour commencer</div>
+    </div>
+
+    <button class="btn btn-green" id="btn-validate" onclick="validateSurah()" style="display:none">✅ Valider cette sourate</button>
+    <button class="btn btn-ghost" id="btn-retry" onclick="retryRecite()" style="display:none">🔄 Réessayer</button>
+  </div>
+</div>
+
+<!-- ══════════ PLANNING ══════════ -->
+<div class="screen hidden" id="planning">
+  <div class="top-bar">
+    <button class="back-btn" onclick="showScreen('home')">← Retour</button>
+    <div><div class="page-title">Planning complet</div><div class="page-sub" id="plan-sub"></div></div>
+  </div>
+  <div class="plan-body" id="plan-body"></div>
+</div>
+
+<!-- ══════════ SUCCESS ══════════ -->
+<div class="screen hidden" id="success">
+  <div class="success-inner">
+    <div class="s-emoji" id="s-emoji">✅</div>
+    <div class="s-title" id="s-title">Masha'Allah !</div>
+    <div class="s-sub" id="s-sub"></div>
+    <div class="reward-display">
+      <div class="reward-pct" id="s-pct">—</div>
+      <div class="reward-lbl">du programme du jour validé</div>
+      <div class="reward-detail" id="s-reward-detail"></div>
+    </div>
+    <div class="s-stats">
+      <div class="s-stat"><div class="s-stat-v" id="ss-streak">0</div><div class="s-stat-l">JOURS</div></div>
+      <div class="s-stat"><div class="s-stat-v" id="ss-sessions">0</div><div class="s-stat-l">SESSIONS</div></div>
+      <div class="s-stat"><div class="s-stat-v" id="ss-acc">—</div><div class="s-stat-l">PRÉCISION</div></div>
+      <div class="s-stat"><div class="s-stat-v" id="ss-pages">0</div><div class="s-stat-l">PAGES</div></div>
+    </div>
+    <div class="day-done-banner" id="day-done-banner">🎉 Journée complète ! Barakallah fik — apps débloquées !</div>
+    <button class="btn btn-gold" onclick="afterSuccess()" style="max-width:380px">Continuer →</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DATABASE — Sourates 59–114 avec pages Mushaf
+// Source: Mushaf Madinah (604 pages)
+// ══════════════════════════════════════════
+const SURAHS = [
+  {n:59, ar:"الحشر",     fr:"Al-Hashr",      pages:4.5, v:24, kw:["الله","سبح","الملك","القدوس","الخالق","البارئ","المهيمن"]},
+  {n:60, ar:"الممتحنة", fr:"Al-Mumtahana",  pages:3.0, v:13, kw:["إبراهيم","القيامة","أولياء","الله","عدو"]},
+  {n:61, ar:"الصف",     fr:"As-Saff",       pages:2.0, v:14, kw:["الصف","عيسى","أحمد","نصر","الله"]},
+  {n:62, ar:"الجمعة",   fr:"Al-Jumu'a",     pages:1.5, v:11, kw:["الجمعة","الصلاة","السعي","التجارة","الله"]},
+  {n:63, ar:"المنافقون",fr:"Al-Munafiqun",  pages:1.5, v:11, kw:["المنافقون","الله","أموال","أولاد","أجل"]},
+  {n:64, ar:"التغابن",  fr:"At-Taghabun",   pages:2.0, v:18, kw:["التغابن","الله","يوم","الأمانة","الخشية"]},
+  {n:65, ar:"الطلاق",   fr:"At-Talaq",      pages:2.0, v:12, kw:["الطلاق","العدة","التقوى","الرزق","الله"]},
+  {n:66, ar:"التحريم",  fr:"At-Tahrim",     pages:2.0, v:12, kw:["الله","النبي","التوبة","الجنة","النار"]},
+  {n:67, ar:"الملك",    fr:"Al-Mulk",       pages:3.0, v:30, kw:["الملك","الموت","الحياة","السماء","الأرض","الخلق"]},
+  {n:68, ar:"القلم",    fr:"Al-Qalam",      pages:3.0, v:52, kw:["القلم","الحوت","يونس","الخلق","الكافرون"]},
+  {n:69, ar:"الحاقة",   fr:"Al-Haqqa",      pages:2.5, v:52, kw:["الحاقة","القيامة","ثمود","عاد","الميزان"]},
+  {n:70, ar:"المعارج",  fr:"Al-Ma'arij",    pages:2.0, v:44, kw:["المعارج","الجنة","الصلاة","العذاب","يوم"]},
+  {n:71, ar:"نوح",      fr:"Nuh",           pages:1.5, v:28, kw:["نوح","الله","الغفران","الأنهار","الجنات"]},
+  {n:72, ar:"الجن",     fr:"Al-Jinn",       pages:2.0, v:28, kw:["الجن","المساجد","الله","الرشد","الإسلام"]},
+  {n:73, ar:"المزمل",   fr:"Al-Muzzammil",  pages:1.5, v:20, kw:["المزمل","الليل","القرآن","الصلاة","الصبر"]},
+  {n:74, ar:"المدثر",   fr:"Al-Muddaththir",pages:2.0, v:56, kw:["المدثر","سقر","الملائكة","القيامة","ربك"]},
+  {n:75, ar:"القيامة",  fr:"Al-Qiyama",     pages:1.5, v:40, kw:["القيامة","النفس","العظام","الوجوه"]},
+  {n:76, ar:"الإنسان",  fr:"Al-Insan",      pages:2.0, v:31, kw:["الإنسان","الجنة","الكافور","الشكر"]},
+  {n:77, ar:"المرسلات", fr:"Al-Mursalat",   pages:2.0, v:50, kw:["المرسلات","ويل","المكذبين","الفصل"]},
+  {n:78, ar:"النبأ",    fr:"An-Naba",       pages:1.5, v:40, kw:["النبأ","العظيم","السماء","الجبال","الميقات"]},
+  {n:79, ar:"النازعات", fr:"An-Nazi'at",    pages:1.5, v:46, kw:["النازعات","القيامة","موسى","فرعون"]},
+  {n:80, ar:"عبس",      fr:"Abasa",         pages:1.0, v:42, kw:["عبس","تولى","الأعمى","الذكرى","الإنسان"]},
+  {n:81, ar:"التكوير",  fr:"At-Takwir",     pages:0.5, v:29, kw:["التكوير","الشمس","النجوم","البحار"]},
+  {n:82, ar:"الانفطار", fr:"Al-Infitar",    pages:0.5, v:19, kw:["انفطرت","السماء","الكرام","الكاتبين"]},
+  {n:83, ar:"المطففين", fr:"Al-Mutaffifin", pages:1.5, v:36, kw:["المطففين","الكيل","الميزان","سجين","عليين"]},
+  {n:84, ar:"الانشقاق", fr:"Al-Inshiqaq",  pages:1.0, v:25, kw:["انشقت","السماء","الكتاب","الحساب","الشفق"]},
+  {n:85, ar:"البروج",   fr:"Al-Buruj",      pages:1.0, v:22, kw:["البروج","الأخدود","الشهود","الجنة"]},
+  {n:86, ar:"الطارق",   fr:"At-Tariq",      pages:0.5, v:17, kw:["الطارق","النجم","الثاقب","الصلب"]},
+  {n:87, ar:"الأعلى",   fr:"Al-A'la",       pages:0.5, v:19, kw:["الأعلى","خلق","سوى","يسر","الذكرى"]},
+  {n:88, ar:"الغاشية",  fr:"Al-Ghashiya",   pages:1.0, v:26, kw:["الغاشية","وجوه","النار","خاشعة","الجنة"]},
+  {n:89, ar:"الفجر",    fr:"Al-Fajr",       pages:1.5, v:30, kw:["الفجر","الشفع","الوتر","عاد","ثمود","فرعون"]},
+  {n:90, ar:"البلد",    fr:"Al-Balad",      pages:0.5, v:20, kw:["البلد","الوالد","العقبة","الرقبة"]},
+  {n:91, ar:"الشمس",    fr:"Ash-Shams",     pages:0.5, v:15, kw:["الشمس","القمر","النهار","الليل","السماء"]},
+  {n:92, ar:"الليل",    fr:"Al-Layl",       pages:0.5, v:21, kw:["الليل","النهار","الذكر","الأنثى","اليسرى"]},
+  {n:93, ar:"الضحى",    fr:"Ad-Duha",       pages:0.5, v:11, kw:["الضحى","الليل","يتيم","السائل","الضال"]},
+  {n:94, ar:"الشرح",    fr:"Ash-Sharh",     pages:0.5, v:8,  kw:["الشرح","الصدر","الوزر","الذكر","اليسر"]},
+  {n:95, ar:"التين",    fr:"At-Tin",        pages:0.5, v:8,  kw:["التين","الزيتون","طور","البلد","الإنسان"]},
+  {n:96, ar:"العلق",    fr:"Al-Alaq",       pages:0.5, v:19, kw:["العلق","اقرأ","ربك","خلق","القلم"]},
+  {n:97, ar:"القدر",    fr:"Al-Qadr",       pages:0.5, v:5,  kw:["القدر","الملائكة","الروح","سلام","مطلع"]},
+  {n:98, ar:"البينة",   fr:"Al-Bayyina",    pages:1.0, v:8,  kw:["البينة","الكتاب","القيمة","الصلاة","الزكاة"]},
+  {n:99, ar:"الزلزلة",  fr:"Az-Zalzala",    pages:0.5, v:8,  kw:["الزلزلة","الأرض","الأثقال","الأخبار"]},
+  {n:100,ar:"العاديات", fr:"Al-Adiyat",     pages:0.5, v:11, kw:["العاديات","القبور","الصدور","الشهيد"]},
+  {n:101,ar:"القارعة",  fr:"Al-Qari'a",     pages:0.5, v:11, kw:["القارعة","الناس","الجبال","الموازين","الهاوية"]},
+  {n:102,ar:"التكاثر",  fr:"At-Takathur",   pages:0.5, v:8,  kw:["التكاثر","المقابر","النعيم","الجحيم"]},
+  {n:103,ar:"العصر",    fr:"Al-Asr",        pages:0.5, v:3,  kw:["العصر","الإنسان","الخسر","الصالحات","الصبر"]},
+  {n:104,ar:"الهمزة",   fr:"Al-Humaza",     pages:0.5, v:9,  kw:["الهمزة","اللمزة","المال","الحطمة"]},
+  {n:105,ar:"الفيل",    fr:"Al-Fil",        pages:0.5, v:5,  kw:["الفيل","أصحاب","كيد","طيرا","أبابيل"]},
+  {n:106,ar:"قريش",     fr:"Quraysh",       pages:0.5, v:4,  kw:["قريش","الإيلاف","الشتاء","الصيف","الجوع"]},
+  {n:107,ar:"الماعون",  fr:"Al-Ma'un",      pages:0.5, v:7,  kw:["الدين","اليتيم","الماعون","الصلاة"]},
+  {n:108,ar:"الكوثر",   fr:"Al-Kawthar",    pages:0.5, v:3,  kw:["الكوثر","الأبتر","صل","انحر"]},
+  {n:109,ar:"الكافرون", fr:"Al-Kafirun",    pages:0.5, v:6,  kw:["الكافرون","تعبد","أعبد","دينكم","ديني"]},
+  {n:110,ar:"النصر",    fr:"An-Nasr",       pages:0.5, v:3,  kw:["النصر","الفتح","الله","الناس","الدين"]},
+  {n:111,ar:"المسد",    fr:"Al-Masad",      pages:0.5, v:5,  kw:["تبت","يدا","أبي","لهب","حمالة","الحطب"]},
+  {n:112,ar:"الإخلاص",  fr:"Al-Ikhlas",     pages:0.5, v:4,  kw:["الله","أحد","الصمد","يلد","يولد","كفوا"]},
+  {n:113,ar:"الفلق",    fr:"Al-Falaq",      pages:0.5, v:5,  kw:["الفلق","أعوذ","خلق","غاسق","النفاثات","حاسد"]},
+  {n:114,ar:"الناس",    fr:"An-Nas",        pages:0.5, v:6,  kw:["الناس","الملك","الإله","الوسواس","الجنة"]},
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+function loadState(){ try{ return JSON.parse(localStorage.getItem('hg_v3'))||{} }catch(e){ return {} } }
+function saveState(){ localStorage.setItem('hg_v3', JSON.stringify(S)) }
+
+let S = loadState();
+if(!S.maxMinutes)     S.maxMinutes = 60;
+if(!S.cycleDays)      S.cycleDays = 3;
+if(!S.selected)       S.selected = [];
+if(!S.plan)           S.plan = null;
+if(!S.streak)         S.streak = 0;
+if(!S.sessions)       S.sessions = 0;
+if(!S.totalAcc)       S.totalAcc = 0;
+if(!S.totalPages)     S.totalPages = 0;
+if(!S.lastDate)       S.lastDate = '';
+
+// ══════════════════════════════════════════
+// SCREEN ROUTER
+// ══════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('hidden', s.id !== id));
+  if(id==='home')     renderHome();
+  if(id==='setup')    renderSetup();
+  if(id==='planning') renderPlanning();
+}
+
+// ══════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════
+function renderHome(){
+  document.getElementById('s-streak').textContent = S.streak;
+  document.getElementById('s-sessions').textContent = S.sessions;
+  document.getElementById('s-acc').textContent = S.sessions > 0 ? S.totalAcc+'%' : '—';
+
+  const hasPlan = S.plan && S.plan.length > 0;
+  document.getElementById('h-plan-btn').style.display = hasPlan ? 'block' : 'none';
+  document.getElementById('h-setup-btn').textContent = hasPlan ? '⚙️ Modifier le programme' : '⚙️ Configurer mon programme';
+
+  if(!hasPlan){
+    document.getElementById('h-today-title').textContent = 'Aucun programme';
+    document.getElementById('h-today-desc').textContent = 'Configure ton programme pour commencer';
+    document.getElementById('h-chips').innerHTML = '';
+    document.getElementById('h-start-btn').style.display = 'none';
+    document.getElementById('h-prog-wrap').style.display = 'none';
+    setRewardBar(0, 0, 0);
+    return;
+  }
+
+  const block = getTodayBlock();
+  if(!block){
+    document.getElementById('h-today-title').textContent = '🎉 Cycle terminé !';
+    document.getElementById('h-today-desc').textContent = 'Toutes les sourates révisées. Relance un nouveau cycle.';
+    document.getElementById('h-chips').innerHTML = '';
+    document.getElementById('h-start-btn').style.display = 'block';
+    document.getElementById('h-start-btn').textContent = '🔄 Relancer le cycle';
+    document.getElementById('h-start-btn').onclick = resetCycle;
+    document.getElementById('h-prog-wrap').style.display = 'none';
+    setRewardBar(1, 1, S.maxMinutes);
+    return;
+  }
+
+  const dayIdx = S.plan.indexOf(block)+1;
+  const totalPages = block.surahs.reduce((s,n)=>s+(SURAHS.find(x=>x.n===n)?.pages||0),0);
+  const donePages  = block.done.reduce((s,n)=>s+(SURAHS.find(x=>x.n===n)?.pages||0),0);
+  const pct = totalPages > 0 ? donePages/totalPages : 0;
+  const minutesEarned = Math.round(pct * S.maxMinutes);
+
+  document.getElementById('h-today-title').textContent = `Jour ${dayIdx} · Cycle de ${S.cycleDays} jours`;
+  document.getElementById('h-today-desc').textContent =
+    pct >= 1
+    ? `✅ Journée complète — ${S.maxMinutes} min débloquées !`
+    : `${block.done.length}/${block.surahs.length} sourates · ${minutesEarned} min débloquées`;
+
+  // ring
+  document.getElementById('h-prog-wrap').style.display = 'flex';
+  const circ = 144.5;
+  document.getElementById('h-ring').style.strokeDashoffset = circ*(1-pct);
+  document.getElementById('h-ring-lbl').textContent = Math.round(pct*100)+'%';
+  document.getElementById('h-prog-main').textContent = `${donePages.toFixed(1)} / ${totalPages.toFixed(1)} pages`;
+  document.getElementById('h-prog-sub').textContent = `${minutesEarned} min débloquées sur ${S.maxMinutes}`;
+
+  // chips
+  document.getElementById('h-chips').innerHTML = block.surahs.map(n=>{
+    const s = SURAHS.find(x=>x.n===n);
+    const done = block.done.includes(n);
+    return `<div class="s-chip${done?' done':''}">
+      ${done?'✅ ':''}${s.ar}<span class="chip-pages">${s.pages}p</span>
+    </div>`;
+  }).join('');
+
+  const remaining = block.surahs.filter(n=>!block.done.includes(n));
+  if(remaining.length > 0){
+    document.getElementById('h-start-btn').style.display = 'block';
+    document.getElementById('h-start-btn').textContent = `🎙️ Réviser (${remaining.length} restantes)`;
+    document.getElementById('h-start-btn').onclick = startTodaySession;
+  } else {
+    document.getElementById('h-start-btn').style.display = 'none';
+  }
+
+  setRewardBar(pct, donePages, totalPages);
+}
+
+function setRewardBar(pct, done, total){
+  document.getElementById('h-bar').style.width = (pct*100)+'%';
+  document.getElementById('h-pct').textContent = Math.round(pct*100)+'%';
+  document.getElementById('h-bar-sub').textContent =
+    total > 0 ? `${done.toFixed(1)} pages révisées sur ${total.toFixed(1)}` : '—';
+}
+
+function getTodayBlock(){
+  if(!S.plan) return null;
+  for(const b of S.plan) if(b.done.length < b.surahs.length) return b;
+  return null;
+}
+
+function resetCycle(){
+  S.plan.forEach(b=>b.done=[]);
+  saveState();
+  renderHome();
+  showToast('🔄 Nouveau cycle lancé !');
+}
+
+// ══════════════════════════════════════════
+// SETUP
+// ══════════════════════════════════════════
+function renderSetup(){
+  document.getElementById('max-time-input').value = S.maxMinutes;
+  document.querySelectorAll('.day-btn').forEach((el,i)=>{
+    el.classList.toggle('sel',[2,3,5,7][i]===S.cycleDays);
+  });
+  const list = document.getElementById('surah-list');
+  list.innerHTML = [...SURAHS].reverse().map(s=>{
+    const sel = S.selected.includes(s.n);
+    return `<div class="surah-row${sel?' sel':''}" onclick="toggleSurah(${s.n},this)">
+      <div class="sr-num">${s.n}</div>
+      <div class="sr-info">
+        <div class="sr-ar">${s.ar}</div>
+        <div class="sr-fr">${s.fr} · ${s.v} v.</div>
+      </div>
+      <div class="sr-pages">${s.pages} p.</div>
+      <div class="sr-check">${sel?'✅':'○'}</div>
+    </div>`;
+  }).join('');
+}
+
+function selDays(d, el){
+  S.cycleDays = d;
+  document.querySelectorAll('.day-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function toggleSurah(n, el){
+  const idx = S.selected.indexOf(n);
+  if(idx===-1){ S.selected.push(n); el.classList.add('sel'); el.querySelector('.sr-check').textContent='✅'; }
+  else { S.selected.splice(idx,1); el.classList.remove('sel'); el.querySelector('.sr-check').textContent='○'; }
+}
+
+function saveSetup(){
+  if(S.selected.length===0){ showToast('Sélectionne au moins une sourate'); return; }
+  S.maxMinutes = parseInt(document.getElementById('max-time-input').value)||60;
+  generatePlan();
+  saveState();
+  showScreen('home');
+  showToast(`✅ Planning généré — ${S.cycleDays} jours, ${totalSelectedPages().toFixed(1)} pages`);
+}
+
+function totalSelectedPages(){
+  return S.selected.reduce((s,n)=>s+(SURAHS.find(x=>x.n===n)?.pages||0),0);
+}
+
+// ══════════════════════════════════════════
+// PLAN GENERATION — équilibrage par pages
+// Règle : ne jamais couper une sourate
+// Algorithme : greedy bin-packing par pages
+// ══════════════════════════════════════════
+function generatePlan(){
+  const days = S.cycleDays;
+  const sorted = [...S.selected].sort((a,b)=>a-b); // ascending surah number
+  const target = totalSelectedPages() / days;
+
+  // Greedy: remplir jour courant jusqu'au target, puis passer au suivant
+  // On ne coupe jamais une sourate
+  const buckets = Array.from({length:days},(_,i)=>({day:i+1,surahs:[],pages:0,done:[]}));
+  let bi = 0;
+  for(const n of sorted){
+    const s = SURAHS.find(x=>x.n===n);
+    const p = s?.pages||0;
+    // Si ajouter cette sourate dépasse target ET ce n'est pas le dernier jour,
+    // vérifier si le prochain bucket est plus vide
+    if(bi < days-1 && buckets[bi].pages + p > target * 1.3 && buckets[bi].pages > 0){
+      bi++;
+    }
+    if(bi >= days) bi = days-1;
+    buckets[bi].surahs.push(n);
+    buckets[bi].pages += p;
+  }
+
+  S.plan = buckets;
+}
+
+// ══════════════════════════════════════════
+// PLANNING VIEW
+// ══════════════════════════════════════════
+function renderPlanning(){
+  if(!S.plan){ document.getElementById('plan-body').innerHTML='<div style="padding:20px;color:var(--text-d)">Aucun planning.</div>'; return; }
+  const total = totalSelectedPages();
+  document.getElementById('plan-sub').textContent = `${S.cycleDays} jours · ${S.selected.length} sourates · ${total.toFixed(1)} pages`;
+
+  const todayBlock = getTodayBlock();
+  document.getElementById('plan-body').innerHTML = S.plan.map((block,i)=>{
+    const isToday = block===todayBlock;
+    const allDone = block.done.length>=block.surahs.length;
+    let pill='pill-soon', pillTxt='À venir';
+    if(allDone){pill='pill-done';pillTxt='✅ Terminé';}
+    else if(isToday){pill='pill-today';pillTxt='Aujourd\'hui';}
+    const rows = block.surahs.map(n=>{
+      const s=SURAHS.find(x=>x.n===n);
+      const done=block.done.includes(n);
+      return `<div class="plan-row">
+        <div class="plan-ar">${s.ar}</div>
+        <div class="plan-fr">${s.fr}</div>
+        <div class="plan-pages">${s.pages}p</div>
+        <div class="plan-chk">${done?'✅':'○'}</div>
+      </div>`;
+    }).join('');
+    return `<div class="day-card">
+      <div class="day-card-head">
+        <div class="day-badge">${i+1}</div>
+        <div class="day-head-info">
+          <div class="day-head-title">Jour ${i+1}</div>
+          <div class="day-head-sub">${block.surahs.length} sourates · ${block.pages.toFixed(1)} pages</div>
+        </div>
+        <div class="status-pill ${pill}">${pillTxt}</div>
+      </div>
+      <div class="day-surahs">${rows}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// RECITATION SESSION
+// ══════════════════════════════════════════
+let queue=[], qIdx=0, curScore=0;
+
+function startTodaySession(){
+  const block=getTodayBlock();
+  if(!block){ showToast('Pas de révision aujourd\'hui'); return; }
+  queue=block.surahs.filter(n=>!block.done.includes(n));
+  if(queue.length===0){ showToast('Tout est révisé !'); return; }
+  qIdx=0;
+  loadRecite(queue[0]);
+  showScreen('recite');
+}
+
+function loadRecite(n){
+  const s=SURAHS.find(x=>x.n===n);
+  document.getElementById('r-progress').textContent=`${qIdx+1} / ${queue.length}`;
+  document.getElementById('r-sub').textContent=`${s.fr} · ${s.pages} pages`;
+  document.getElementById('r-ar').textContent=s.ar;
+  document.getElementById('r-fr').textContent=s.fr;
+  document.getElementById('r-info').textContent=`Sourate ${s.n} · ${s.v} versets · ${s.pages} pages Mushaf`;
+  document.getElementById('verse-display').innerHTML=
+    Array.from({length:s.v},(_,i)=>`<div class="verse-line${i===0?' lit':''}">${i+1}.</div>`).join('');
+  resetReciteUI();
+}
+
+function resetReciteUI(){
+  document.getElementById('score-fill').style.width='0%';
+  document.getElementById('score-num').textContent='–';
+  const t=document.getElementById('transcript');
+  t.textContent='Appuie sur 🎙️ et récite la sourate entière d\'une traite…';
+  t.className='transcript';
+  document.getElementById('mic-lbl').textContent='Appuyer pour commencer';
+  document.getElementById('mic-btn').className='mic-btn';
+  document.getElementById('btn-validate').style.display='none';
+  document.getElementById('btn-retry').style.display='none';
+  curScore=0; finalTx='';
+}
+
+function cancelRecite(){ stopRec(); showScreen('home'); }
+function retryRecite(){ resetReciteUI(); }
+
+// ══════════════════════════════════════════
+// SPEECH RECOGNITION
+// ══════════════════════════════════════════
+let rec=null, listening=false, finalTx='';
+
+function toggleMic(){ listening ? stopRec() : startRec(); }
+
+function startRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ showToast('⚠️ Ouvre dans Safari pour la reconnaissance vocale arabe'); return; }
+  rec=new SR();
+  rec.lang='ar-SA';
+  rec.continuous=true;
+  rec.interimResults=true;
+  rec.maxAlternatives=3;
+
+  rec.onstart=()=>{
+    listening=true;
+    document.getElementById('mic-btn').className='mic-btn on';
+    document.getElementById('mic-lbl').textContent='Écoute… récite jusqu\'à la fin';
+    finalTx='';
+    document.getElementById('transcript').className='transcript';
+    document.getElementById('transcript').textContent='…';
+    document.getElementById('btn-validate').style.display='none';
+    document.getElementById('btn-retry').style.display='none';
+  };
+
+  rec.onresult=e=>{
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) finalTx+=e.results[i][0].transcript+' ';
+      else interim+=e.results[i][0].transcript;
+    }
+    document.getElementById('transcript').textContent=(finalTx+interim).trim()||'…';
+    if(finalTx.length>8){
+      const p=computeScore(finalTx,queue[qIdx]);
+      document.getElementById('score-fill').style.width=p+'%';
+      document.getElementById('score-num').textContent=p+'%';
+      // light up verses progressively
+      lightVerses(p);
+    }
+  };
+
+  rec.onend=()=>{
+    listening=false;
+    document.getElementById('mic-btn').className='mic-btn';
+    if(finalTx.trim().length>4) evaluate(finalTx);
+    else{ document.getElementById('mic-lbl').textContent='Rien détecté — réessaie'; showToast('Parle plus fort ou rapproche le micro'); }
+  };
+
+  rec.onerror=e=>{
+    listening=false;
+    document.getElementById('mic-btn').className='mic-btn';
+    if(e.error==='not-allowed') showToast('Autorise le micro : Réglages > Safari > Microphone');
+    else showToast('Erreur: '+e.error);
+    document.getElementById('mic-lbl').textContent='Erreur — réessaie';
+  };
+
+  rec.start();
+}
+
+function stopRec(){ try{if(rec)rec.stop();}catch(e){} }
+
+function lightVerses(pct){
+  const lines=document.querySelectorAll('#verse-display .verse-line');
+  const lit=Math.max(1,Math.round((pct/100)*lines.length));
+  lines.forEach((l,i)=>l.classList.toggle('lit',i<lit));
+}
+
+// ══════════════════════════════════════════
+// SCORING
+// ══════════════════════════════════════════
+function norm(s){
+  return s.replace(/[\u064B-\u065F\u0670]/g,'')
+          .replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+          .replace(/\s+/g,' ').trim();
+}
+
+function computeScore(tx, n){
+  const s=SURAHS.find(x=>x.n===n); if(!s) return 0;
+  const nt=norm(tx);
+  const kws=s.kw.map(norm);
+  const kwHit=kws.filter(k=>nt.includes(k)).length;
+  const kwScore=kws.length>0?kwHit/kws.length:0;
+  // coverage by word count vs expected
+  const wc=nt.split(' ').filter(w=>w.length>1).length;
+  const expected=s.v*4;
+  const covScore=Math.min(wc/expected,1);
+  return Math.round((kwScore*0.65+covScore*0.35)*100);
+}
+
+function evaluate(tx){
+  const score=computeScore(tx,queue[qIdx]);
+  curScore=score;
+  document.getElementById('score-fill').style.width=score+'%';
+  document.getElementById('score-num').textContent=score+'%';
+  lightVerses(score);
+  const t=document.getElementById('transcript');
+  if(score>=55){
+    t.className='transcript ok';
+    document.getElementById('mic-lbl').textContent=score>=80?'🌟 Excellent !':'✅ Récitation acceptée';
+    document.getElementById('btn-validate').style.display='block';
+    document.getElementById('btn-retry').style.display='block';
+  } else {
+    t.className='transcript fail';
+    document.getElementById('mic-lbl').textContent=`${score}% — réessaie, récite mieux`;
+    document.getElementById('btn-retry').style.display='block';
+    document.getElementById('btn-validate').style.display='none';
+    showToast(`${score}% — continue, réessaie !`);
+  }
+}
+
+// ══════════════════════════════════════════
+// VALIDATE SURAH
+// ══════════════════════════════════════════
+function validateSurah(){
+  stopRec();
+  const n=queue[qIdx];
+  const s=SURAHS.find(x=>x.n===n);
+  const block=getTodayBlock();
+  if(block&&!block.done.includes(n)) block.done.push(n);
+
+  // Stats
+  S.sessions++;
+  S.totalAcc=Math.round((S.totalAcc*(S.sessions-1)+curScore)/S.sessions);
+  S.totalPages=+(S.totalPages+(s.pages||0)).toFixed(1);
+
+  // Streak
+  const today=new Date().toDateString();
+  if(S.lastDate!==today){
+    S.streak=S.lastDate===new Date(Date.now()-86400000).toDateString()?S.streak+1:1;
+    S.lastDate=today;
+  }
+  saveState();
+
+  // Compute day progress for success screen
+  const totalPages=block?block.surahs.reduce((a,n)=>a+(SURAHS.find(x=>x.n===n)?.pages||0),0):0;
+  const donePages=block?block.done.reduce((a,n)=>a+(SURAHS.find(x=>x.n===n)?.pages||0),0):0;
+  const dayPct=totalPages>0?donePages/totalPages:0;
+  const minsEarned=Math.round(dayPct*S.maxMinutes);
+  const dayDone=block&&block.done.length>=block.surahs.length;
+
+  document.getElementById('s-sub').textContent=`${s.ar} — ${s.fr} · ${s.pages} pages`;
+  document.getElementById('s-pct').textContent=Math.round(dayPct*100)+'%';
+  document.getElementById('s-reward-detail').textContent=`${minsEarned} min débloquées sur ${S.maxMinutes}`;
+  document.getElementById('ss-streak').textContent=S.streak;
+  document.getElementById('ss-sessions').textContent=S.sessions;
+  document.getElementById('ss-acc').textContent=S.totalAcc+'%';
+  document.getElementById('ss-pages').textContent=S.totalPages;
+
+  const banner=document.getElementById('day-done-banner');
+  if(dayDone){
+    banner.style.display='block';
+    document.getElementById('s-emoji').textContent='🌟';
+    document.getElementById('s-title').textContent='Masha\'Allah !';
+  } else {
+    banner.style.display='none';
+    document.getElementById('s-emoji').textContent='✅';
+    document.getElementById('s-title').textContent='Sourate validée !';
+  }
+  showScreen('success');
+}
+
+function afterSuccess(){
+  qIdx++;
+  if(qIdx<queue.length){ loadRecite(queue[qIdx]); showScreen('recite'); }
+  else showScreen('home');
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// INIT
+renderHome();
+</script>
+</body>
+</html>
