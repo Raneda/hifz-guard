@@ -382,11 +382,69 @@ html,body{height:100%;width:100%;background:var(--bg);color:var(--text);font-fam
 
 <script>
 // ══════════════════════════════════════════
-// DATABASE — Sourates 59–114 avec pages Mushaf
-// Source: Mushaf Madinah (604 pages)
+// DATABASE — Toutes les 114 sourates
+// Pages Mushaf Madinah (604 pages standard)
 // ══════════════════════════════════════════
 const SURAHS = [
-  {n:59, ar:"الحشر",     fr:"Al-Hashr",      pages:4.5, v:24, kw:["الله","سبح","الملك","القدوس","الخالق","البارئ","المهيمن"]},
+  {n:1,  ar:"الفاتحة",   fr:"Al-Fatiha",      pages:0.5, v:7,   kw:["الحمد","الله","الرحمن","الرحيم","العالمين","الصراط","المستقيم"]},
+  {n:2,  ar:"البقرة",    fr:"Al-Baqara",      pages:49.5,v:286, kw:["الله","الكتاب","الصلاة","الزكاة","الجنة","النار","موسى","إبراهيم","البقرة"]},
+  {n:3,  ar:"آل عمران",  fr:"Al-Imran",       pages:20.0,v:200, kw:["الله","عيسى","مريم","الجنة","النار","الجهاد","التقوى"]},
+  {n:4,  ar:"النساء",    fr:"An-Nisa",        pages:24.0,v:176, kw:["الله","النساء","الميراث","النكاح","الجهاد","المؤمنين"]},
+  {n:5,  ar:"المائدة",   fr:"Al-Ma'ida",      pages:16.0,v:120, kw:["الله","المائدة","الحلال","الحرام","عيسى","التوراة","الإنجيل"]},
+  {n:6,  ar:"الأنعام",   fr:"Al-An'am",       pages:20.5,v:165, kw:["الله","الأنعام","الحمد","إبراهيم","الجن","الآيات"]},
+  {n:7,  ar:"الأعراف",   fr:"Al-A'raf",       pages:24.5,v:206, kw:["الأعراف","الجنة","النار","موسى","فرعون","آدم","إبليس"]},
+  {n:8,  ar:"الأنفال",   fr:"Al-Anfal",       pages:9.5, v:75,  kw:["الأنفال","الله","الجهاد","بدر","المؤمنين","الكافرين"]},
+  {n:9,  ar:"التوبة",    fr:"At-Tawba",       pages:20.0,v:129, kw:["التوبة","الله","الجهاد","المنافقين","المؤمنين","الزكاة"]},
+  {n:10, ar:"يونس",      fr:"Yunus",          pages:13.5,v:109, kw:["يونس","الله","القرآن","الآيات","الجنة","النار"]},
+  {n:11, ar:"هود",       fr:"Hud",            pages:14.0,v:123, kw:["هود","الله","نوح","إبراهيم","موسى","الآيات"]},
+  {n:12, ar:"يوسف",      fr:"Yusuf",          pages:12.0,v:111, kw:["يوسف","الله","إخوته","مصر","يعقوب","الرؤيا"]},
+  {n:13, ar:"الرعد",     fr:"Ar-Ra'd",        pages:6.5, v:43,  kw:["الرعد","الله","البرق","الأرض","السماء","القرآن"]},
+  {n:14, ar:"إبراهيم",   fr:"Ibrahim",        pages:7.0, v:52,  kw:["إبراهيم","الله","موسى","الشكر","الجنة","النار"]},
+  {n:15, ar:"الحجر",     fr:"Al-Hijr",        pages:6.5, v:99,  kw:["الحجر","الله","إبليس","الجنة","الآيات"]},
+  {n:16, ar:"النحل",     fr:"An-Nahl",        pages:13.5,v:128, kw:["النحل","الله","النعم","إبراهيم","الحلال","الحرام"]},
+  {n:17, ar:"الإسراء",   fr:"Al-Isra",        pages:12.0,v:111, kw:["الإسراء","الله","موسى","القرآن","بني إسرائيل"]},
+  {n:18, ar:"الكهف",     fr:"Al-Kahf",        pages:12.0,v:110, kw:["الكهف","الله","موسى","ذو القرنين","الجنة"]},
+  {n:19, ar:"مريم",      fr:"Maryam",         pages:8.5, v:98,  kw:["مريم","عيسى","يحيى","زكريا","إبراهيم"]},
+  {n:20, ar:"طه",        fr:"Taha",           pages:10.5,v:135, kw:["طه","موسى","فرعون","الله","التوراة","الجنة"]},
+  {n:21, ar:"الأنبياء",  fr:"Al-Anbiya",      pages:10.5,v:112, kw:["الأنبياء","الله","إبراهيم","موسى","عيسى","القيامة"]},
+  {n:22, ar:"الحج",      fr:"Al-Hajj",        pages:10.0,v:78,  kw:["الحج","الله","إبراهيم","الكعبة","القيامة","الجهاد"]},
+  {n:23, ar:"المؤمنون",  fr:"Al-Mu'minun",    pages:9.0, v:118, kw:["المؤمنون","الله","الصلاة","الجنة","النار","نوح"]},
+  {n:24, ar:"النور",     fr:"An-Nur",         pages:10.0,v:64,  kw:["النور","الله","الزنا","الحجاب","الأخلاق"]},
+  {n:25, ar:"الفرقان",   fr:"Al-Furqan",      pages:9.0, v:77,  kw:["الفرقان","الله","القرآن","موسى","الجنة"]},
+  {n:26, ar:"الشعراء",   fr:"Ash-Shu'ara",    pages:12.5,v:227, kw:["الشعراء","الله","موسى","فرعون","إبراهيم"]},
+  {n:27, ar:"النمل",     fr:"An-Naml",        pages:10.5,v:93,  kw:["النمل","الله","سليمان","موسى","الجنة"]},
+  {n:28, ar:"القصص",     fr:"Al-Qasas",       pages:12.0,v:88,  kw:["القصص","الله","موسى","فرعون","الجنة"]},
+  {n:29, ar:"العنكبوت",  fr:"Al-Ankabut",     pages:9.5, v:69,  kw:["العنكبوت","الله","إبراهيم","لوط","الجهاد"]},
+  {n:30, ar:"الروم",     fr:"Ar-Rum",         pages:8.0, v:60,  kw:["الروم","الله","القيامة","الآيات","البعث"]},
+  {n:31, ar:"لقمان",     fr:"Luqman",         pages:6.0, v:34,  kw:["لقمان","الله","الحكمة","الشكر","الوالدين"]},
+  {n:32, ar:"السجدة",    fr:"As-Sajda",       pages:4.0, v:30,  kw:["السجدة","الله","الخلق","القيامة","الجنة"]},
+  {n:33, ar:"الأحزاب",   fr:"Al-Ahzab",       pages:12.0,v:73,  kw:["الأحزاب","الله","النبي","المؤمنين","الجهاد"]},
+  {n:34, ar:"سبأ",       fr:"Saba",           pages:8.5, v:54,  kw:["سبأ","الله","داود","سليمان","القيامة"]},
+  {n:35, ar:"فاطر",      fr:"Fatir",          pages:7.5, v:45,  kw:["فاطر","الله","الملائكة","الخلق","الجنة"]},
+  {n:36, ar:"يس",        fr:"Ya-Sin",         pages:8.0, v:83,  kw:["يس","الله","القرآن","القيامة","الجنة"]},
+  {n:37, ar:"الصافات",   fr:"As-Saffat",      pages:9.0, v:182, kw:["الصافات","الله","إبراهيم","يونس","الجنة"]},
+  {n:38, ar:"ص",         fr:"Sad",            pages:8.5, v:88,  kw:["ص","الله","داود","سليمان","إبليس","الجنة"]},
+  {n:39, ar:"الزمر",     fr:"Az-Zumar",       pages:10.5,v:75,  kw:["الزمر","الله","القرآن","الجنة","النار","التوبة"]},
+  {n:40, ar:"غافر",      fr:"Ghafir",         pages:11.5,v:85,  kw:["غافر","الله","موسى","فرعون","القيامة"]},
+  {n:41, ar:"فصلت",      fr:"Fussilat",       pages:9.5, v:54,  kw:["فصلت","الله","القرآن","الآيات","الجنة"]},
+  {n:42, ar:"الشورى",    fr:"Ash-Shura",      pages:9.5, v:53,  kw:["الشورى","الله","القرآن","الآيات","الجنة"]},
+  {n:43, ar:"الزخرف",    fr:"Az-Zukhruf",     pages:9.5, v:89,  kw:["الزخرف","الله","القرآن","موسى","عيسى"]},
+  {n:44, ar:"الدخان",    fr:"Ad-Dukhan",      pages:5.0, v:59,  kw:["الدخان","الله","القيامة","موسى","الجنة"]},
+  {n:45, ar:"الجاثية",   fr:"Al-Jathiya",     pages:5.5, v:37,  kw:["الجاثية","الله","الآيات","القيامة","الجنة"]},
+  {n:46, ar:"الأحقاف",   fr:"Al-Ahqaf",       pages:7.0, v:35,  kw:["الأحقاف","الله","القرآن","الجن","القيامة"]},
+  {n:47, ar:"محمد",      fr:"Muhammad",       pages:5.5, v:38,  kw:["محمد","الله","الجهاد","الجنة","النار","المؤمنين"]},
+  {n:48, ar:"الفتح",     fr:"Al-Fath",        pages:5.5, v:29,  kw:["الفتح","الله","النبي","المؤمنين","الجهاد"]},
+  {n:49, ar:"الحجرات",   fr:"Al-Hujurat",     pages:3.5, v:18,  kw:["الحجرات","الله","النبي","المؤمنين","التقوى"]},
+  {n:50, ar:"ق",         fr:"Qaf",            pages:4.0, v:45,  kw:["ق","الله","القرآن","القيامة","الجنة"]},
+  {n:51, ar:"الذاريات",  fr:"Adh-Dhariyat",   pages:4.5, v:60,  kw:["الذاريات","الله","إبراهيم","موسى","الجنة"]},
+  {n:52, ar:"الطور",     fr:"At-Tur",         pages:4.0, v:49,  kw:["الطور","الله","القيامة","الجنة","النار"]},
+  {n:53, ar:"النجم",     fr:"An-Najm",        pages:4.0, v:62,  kw:["النجم","الله","القرآن","الآيات","القيامة"]},
+  {n:54, ar:"القمر",     fr:"Al-Qamar",       pages:4.0, v:55,  kw:["القمر","الله","نوح","موسى","القيامة"]},
+  {n:55, ar:"الرحمن",    fr:"Ar-Rahman",      pages:4.5, v:78,  kw:["الرحمن","الله","الجنة","النار","الآلاء"]},
+  {n:56, ar:"الواقعة",   fr:"Al-Waqi'a",      pages:5.5, v:96,  kw:["الواقعة","الله","الجنة","النار","القيامة"]},
+  {n:57, ar:"الحديد",    fr:"Al-Hadid",       pages:6.5, v:29,  kw:["الحديد","الله","الجهاد","الجنة","الزكاة"]},
+  {n:58, ar:"المجادلة",  fr:"Al-Mujadila",    pages:5.5, v:22,  kw:["المجادلة","الله","النبي","المؤمنين","الجهاد"]},
+  {n:59, ar:"الحشر",     fr:"Al-Hashr",       pages:4.5, v:24,  kw:["الله","سبح","الملك","القدوس","الخالق","البارئ","المهيمن"]},
   {n:60, ar:"الممتحنة", fr:"Al-Mumtahana",  pages:3.0, v:13, kw:["إبراهيم","القيامة","أولياء","الله","عدو"]},
   {n:61, ar:"الصف",     fr:"As-Saff",       pages:2.0, v:14, kw:["الصف","عيسى","أحمد","نصر","الله"]},
   {n:62, ar:"الجمعة",   fr:"Al-Jumu'a",     pages:1.5, v:11, kw:["الجمعة","الصلاة","السعي","التجارة","الله"]},
@@ -616,30 +674,65 @@ function totalSelectedPages(){
 }
 
 // ══════════════════════════════════════════
-// PLAN GENERATION — équilibrage par pages
+// PLAN GENERATION — équilibrage optimal par pages
 // Règle : ne jamais couper une sourate
-// Algorithme : greedy bin-packing par pages
+// Ordre des sourates conservé (croissant)
+// Algorithme : partition en séquences contiguës
+// via programmation dynamique (minimise variance)
 // ══════════════════════════════════════════
 function generatePlan(){
   const days = S.cycleDays;
-  const sorted = [...S.selected].sort((a,b)=>a-b); // ascending surah number
-  const target = totalSelectedPages() / days;
+  // Sourates triées par numéro croissant, avec leurs pages
+  const sorted = [...S.selected].sort((a,b)=>a-b);
+  const pages  = sorted.map(n => SURAHS.find(x=>x.n===n)?.pages||0);
+  const N = sorted.length;
 
-  // Greedy: remplir jour courant jusqu'au target, puis passer au suivant
-  // On ne coupe jamais une sourate
-  const buckets = Array.from({length:days},(_,i)=>({day:i+1,surahs:[],pages:0,done:[]}));
-  let bi = 0;
-  for(const n of sorted){
-    const s = SURAHS.find(x=>x.n===n);
-    const p = s?.pages||0;
-    // Si ajouter cette sourate dépasse target ET ce n'est pas le dernier jour,
-    // vérifier si le prochain bucket est plus vide
-    if(bi < days-1 && buckets[bi].pages + p > target * 1.3 && buckets[bi].pages > 0){
-      bi++;
+  // Prefix sums pour calculer rapidement la somme d'un segment
+  const prefix = [0];
+  for(const p of pages) prefix.push(prefix[prefix.length-1]+p);
+  const segSum = (i,j) => prefix[j+1]-prefix[i]; // sum pages[i..j] inclusive
+
+  // DP : dp[k][i] = coût minimal pour répartir les k premières sourates en d jours
+  // On minimise la somme des écarts au carré par rapport à la cible
+  const target = prefix[N] / days;
+
+  // dp[d][i] = variance minimale pour placer sourates[0..i-1] en d jours
+  const INF = 1e18;
+  const dp   = Array.from({length:days+1}, ()=>new Array(N+1).fill(INF));
+  const split = Array.from({length:days+1}, ()=>new Array(N+1).fill(0));
+  dp[0][0] = 0;
+
+  for(let d=1; d<=days; d++){
+    for(let i=d; i<=N-(days-d); i++){
+      // jour d contient sourates[j..i-1]
+      for(let j=d-1; j<i; j++){
+        if(dp[d-1][j]===INF) continue;
+        const s = segSum(j,i-1);
+        const cost = (s-target)*(s-target);
+        const total = dp[d-1][j]+cost;
+        if(total < dp[d][i]){
+          dp[d][i]  = total;
+          split[d][i] = j;
+        }
+      }
     }
-    if(bi >= days) bi = days-1;
-    buckets[bi].surahs.push(n);
-    buckets[bi].pages += p;
+  }
+
+  // Reconstruire les segments
+  const cuts = [];
+  let pos = N;
+  for(let d=days; d>=1; d--){
+    cuts.unshift(split[d][pos]);
+    pos = split[d][pos];
+  }
+  cuts.push(N);
+
+  const buckets = [];
+  for(let d=0; d<days; d++){
+    const start = cuts[d], end = cuts[d+1];
+    const surahs = sorted.slice(start,end);
+    const pg = surahs.reduce((s,n)=>s+(SURAHS.find(x=>x.n===n)?.pages||0),0);
+    buckets.push({day:d+1, surahs, pages:+pg.toFixed(2), done:[]});
   }
 
   S.plan = buckets;
